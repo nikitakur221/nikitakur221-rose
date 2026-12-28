@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<<!DOCTYPE html>
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
@@ -27,7 +27,6 @@
       user-select: none;
     }
 
-    /* Верхний заголовок с курсором */
     .header {
       font-size: 24px;
       font-weight: 400;
@@ -49,7 +48,6 @@
       50% { opacity: 0; }
     }
 
-    /* Холст для 3D-розы */
     .canvas-wrap {
       flex: 1;
       width: 100%;
@@ -65,7 +63,6 @@
       max-height: 100%;
     }
 
-    /* Нижнее окно редактора кода bloom.py */
     .code-card {
       width: 100%;
       max-width: 390px;
@@ -124,7 +121,6 @@
       flex-shrink: 0;
     }
 
-    .kw { color: #c678dd; }
     .fn { color: #61afef; }
     .num { color: #d19a66; }
     .op { color: #56b6c2; }
@@ -156,7 +152,6 @@
   </div>
 
   <script>
-    // Инициализация Telegram WebApp (раскрытие на весь экран и темная шапка)
     if (window.Telegram && window.Telegram.WebApp) {
       const tg = window.Telegram.WebApp;
       tg.ready();
@@ -165,7 +160,6 @@
       if (tg.setBackgroundColor) tg.setBackgroundColor("#030305");
     }
 
-    // Анимация печатающегося текста сверху
     const targetText = "для тебя:";
     const typedEl = document.getElementById("typed-text");
     let charIdx = 0;
@@ -179,7 +173,6 @@
     }
     setTimeout(typeWriter, 300);
 
-    // Настройка Canvas для 3D-розы из текста
     const canvas = document.getElementById("roseCanvas");
     const ctx = canvas.getContext("2d");
 
@@ -197,23 +190,21 @@
     window.addEventListener("resize", resize);
     resize();
 
-    // Параметры слоев и лепестков
     const LAYERS = [
-      { count: 5,  len: 0.55, w: 0.36 },
-      { count: 7,  len: 0.72, w: 0.48 },
-      { count: 9,  len: 0.88, w: 0.60 },
-      { count: 11, len: 1.02, w: 0.72 },
-      { count: 13, len: 1.15, w: 0.84 }
+      { count: 5,  len: 0.58, w: 0.38 },
+      { count: 7,  len: 0.74, w: 0.50 },
+      { count: 9,  len: 0.90, w: 0.62 },
+      { count: 11, len: 1.04, w: 0.74 },
+      { count: 13, len: 1.18, w: 0.86 }
     ];
 
-    const WORD = "для тебя•";
+    const PHRASE = "для тебя";
     const points = [];
 
-    // Генерация 3D-точек лепестков розы
+    // Разбиваем каждое слово "для тебя" на 8 плотных букв вдоль дуги лепестка
     LAYERS.forEach((layerCfg, layer) => {
       const k = layerCfg.count;
-      const uSteps = 9;
-      const vSteps = 7;
+      const uSteps = 8;
 
       for (let i = 0; i < k; i++) {
         const basePhi = (2 * Math.PI * i) / k + layer * 0.45;
@@ -222,11 +213,15 @@
           const u = ui / uSteps;
           const profile = Math.pow(Math.sin(Math.PI * u), 0.72);
           const maxV = layerCfg.w * profile;
+          // Сколько раз слово помещается по ширине на этой высоте лепестка
+          const repeats = Math.max(1, Math.round(profile * 2.2));
+          const totalChars = repeats * PHRASE.length;
 
-          for (let vi = -vSteps; vi <= vSteps; vi++) {
-            const vNorm = vi / vSteps;
+          for (let ci = 0; ci < totalChars; ci++) {
+            const vNorm = totalChars === 1 ? 0 : (ci / (totalChars - 1)) * 2 - 1;
             const v = vNorm * maxV;
-            const charIndex = (i * 3 + ui + Math.abs(vi)) % WORD.length;
+            const ch = PHRASE[ci % PHRASE.length];
+            if (ch === " ") continue;
 
             points.push({
               layer,
@@ -235,7 +230,7 @@
               vNorm,
               v,
               len: layerCfg.len,
-              ch: WORD[charIndex]
+              ch
             });
           }
         }
@@ -254,20 +249,18 @@
 
     function render(now) {
       const elapsed = (now - startTime) / 1000;
-      // Плавное распускание бутона в течение первых 4.5 секунд
-      const bloomRaw = Math.min(elapsed / 4.5, 1);
+      const bloomRaw = Math.min(elapsed / 4.2, 1);
       const bloom = easeOutCubic(bloomRaw);
 
-      // Медленное вращение розы
       const rotY = elapsed * 0.35;
       const rotX = 0.58 + Math.sin(elapsed * 0.5) * 0.06;
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, width, height);
 
-      const scaleBase = Math.min(width, height) * 0.36;
+      const scaleBase = Math.min(width, height) * 0.37;
       const cx = width / 2;
-      const cy = height / 2 + 10;
+      const cy = height / 2 + 12;
 
       const cosY = Math.cos(rotY);
       const sinY = Math.sin(rotY);
@@ -279,12 +272,10 @@
       for (let idx = 0; idx < points.length; idx++) {
         const p = points[idx];
 
-        // Угол раскрытия лепестка в зависимости от слоя
-        const tilt = mix(0.08, 0.26 + p.layer * 0.21, bloom);
+        const tilt = mix(0.08, 0.25 + p.layer * 0.20, bloom);
         const curl = (0.12 + p.layer * 0.04) * bloom;
         const a = tilt + curl * p.u * p.u;
 
-        // Локальные координаты на лепестке
         const r = p.u * p.len * Math.sin(a) + (1 - Math.cos(p.vNorm * 1.1)) * 0.08 * p.layer;
         const yLocal = -p.u * p.len * Math.cos(a) + Math.pow(p.vNorm, 2) * 0.06;
         const phi = p.basePhi + p.v * 0.85;
@@ -293,11 +284,9 @@
         const z0 = r * Math.sin(phi);
         const y0 = yLocal + 0.45;
 
-        // Вращение вокруг оси Y
         const x1 = x0 * cosY - z0 * sinY;
         const z1 = x0 * sinY + z0 * cosY;
 
-        // Наклон камеры (ось X)
         const y2 = y0 * cosX - z1 * sinX;
         const z2 = y0 * sinX + z1 * cosX;
 
@@ -310,13 +299,11 @@
           z: z2,
           persp: perspective,
           u: p.u,
-          layer: p.layer,
           vNorm: p.vNorm,
           ch: p.ch
         });
       }
 
-      // Сортировка по глубине (дальние символы рисуются первыми)
       projected.sort((a, b) => b.z - a.z);
 
       ctx.textAlign = "center";
@@ -325,15 +312,14 @@
       for (let i = 0; i < projected.length; i++) {
         const pt = projected[i];
 
-        // Подсветка краев лепестков розово-малиновым и белым оттенком
         const edgeGlow = Math.pow(pt.u, 1.3) * 0.65 + Math.abs(pt.vNorm) * 0.35;
-        const depthFade = Math.max(0.18, Math.min(1, (1.4 - pt.z) * 0.65));
+        const depthFade = Math.max(0.22, Math.min(1, (1.45 - pt.z) * 0.68));
 
-        const rCol = Math.round(mix(145, 255, edgeGlow));
-        const gCol = Math.round(mix(18, 125, Math.pow(edgeGlow, 2.2)));
-        const bCol = Math.round(mix(55, 165, Math.pow(edgeGlow, 1.8)));
+        const rCol = Math.round(mix(150, 255, edgeGlow));
+        const gCol = Math.round(mix(20, 145, Math.pow(edgeGlow, 2.0)));
+        const bCol = Math.round(mix(55, 180, Math.pow(edgeGlow, 1.6)));
 
-        const fontSize = Math.max(7, Math.round(9.5 * pt.persp));
+        const fontSize = Math.max(7, Math.round(8.8 * pt.persp));
         ctx.font = `600 ${fontSize}px monospace`;
         ctx.fillStyle = `rgba(${rCol}, ${gCol}, ${bCol}, ${depthFade.toFixed(2)})`;
         ctx.fillText(pt.ch, pt.sx, pt.sy);
