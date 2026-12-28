@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>для тебя</title>
+  <script src="https://telegram.org"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #030305;
+      color: #ffffff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      overflow: hidden;
+      padding: 28px 16px 24px;
+      user-select: none;
+    }
+
+    /* Верхний заголовок с курсором */
+    .header {
+      font-size: 24px;
+      font-weight: 400;
+      letter-spacing: 0.5px;
+      color: #e5e5ea;
+      min-height: 34px;
+      text-align: center;
+      z-index: 2;
+    }
+
+    .cursor {
+      display: inline-block;
+      margin-left: 2px;
+      color: #ffffff;
+      animation: blink 1s step-end infinite;
+    }
+
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+
+    /* Холст для 3D-розы */
+    .canvas-wrap {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+    }
+
+    canvas {
+      display: block;
+      max-width: 100%;
+      max-height: 100%;
+    }
+
+    /* Нижнее окно редактора кода bloom.py */
+    .code-card {
+      width: 100%;
+      max-width: 390px;
+      background: rgba(18, 19, 24, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 12px 14px 14px;
+      font-family: "JetBrains Mono", "Fira Code", Consolas, Monaco, monospace;
+      font-size: 11px;
+      line-height: 1.55;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+      z-index: 2;
+    }
+
+    .code-header {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+    }
+    .dot.red { background: #ff5f56; }
+    .dot.yellow { background: #ffbd2e; }
+    .dot.green { background: #27c93f; }
+
+    .filename {
+      margin-left: 6px;
+      color: #8e929f;
+      font-size: 11.5px;
+    }
+
+    .code-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      overflow-x: hidden;
+      white-space: nowrap;
+    }
+
+    .line {
+      display: flex;
+    }
+
+    .ln {
+      width: 24px;
+      color: #4b505e;
+      text-align: right;
+      margin-right: 12px;
+      flex-shrink: 0;
+    }
+
+    .kw { color: #c678dd; }
+    .fn { color: #61afef; }
+    .num { color: #d19a66; }
+    .op { color: #56b6c2; }
+    .txt { color: #abb2bf; }
+  </style>
+</head>
+<body>
+
+  <div class="header"><span id="typed-text"></span><span class="cursor">|</span></div>
+
+  <div class="canvas-wrap">
+    <canvas id="roseCanvas"></canvas>
+  </div>
+
+  <div class="code-card">
+    <div class="code-header">
+      <span class="dot red"></span>
+      <span class="dot yellow"></span>
+      <span class="dot green"></span>
+      <span class="filename">bloom.py — main()</span>
+    </div>
+    <div class="code-lines">
+      <div class="line"><span class="ln">7</span><span class="txt">k, length <span class="op">=</span> LAYERS[layer]</span></div>
+      <div class="line"><span class="ln">8</span><span class="txt">phi <span class="op">=</span> <span class="num">2</span> <span class="op">*</span> math.pi <span class="op">*</span> i <span class="op">/</span> k <span class="op">+</span> layer <span class="op">*</span> <span class="num">0.07</span></span></div>
+      <div class="line"><span class="ln">9</span><span class="txt">tilt <span class="op">=</span> <span class="fn">mix</span>(<span class="num">0.06</span>, <span class="num">0.30</span> <span class="op">+</span> layer <span class="op">*</span> <span class="num">0.21</span>, <span class="fn">ease</span>(bloom))</span></div>
+      <div class="line"><span class="ln">10</span><span class="txt">a <span class="op">=</span> tilt <span class="op">+</span> <span class="fn">curl</span>(layer, bloom) <span class="op">*</span> u <span class="op">*</span> u</span></div>
+      <div class="line"><span class="ln">11</span><span class="txt">width <span class="op">=</span> length <span class="op">*</span> math.<span class="fn">sin</span>(math.pi <span class="op">*</span> u) <span class="op">**</span> <span class="num">0.75</span></span></div>
+    </div>
+  </div>
+
+  <script>
+    // Инициализация Telegram WebApp (раскрытие на весь экран и темная шапка)
+    if (window.Telegram && window.Telegram.WebApp) {
+      const tg = window.Telegram.WebApp;
+      tg.ready();
+      tg.expand();
+      if (tg.setHeaderColor) tg.setHeaderColor("#030305");
+      if (tg.setBackgroundColor) tg.setBackgroundColor("#030305");
+    }
+
+    // Анимация печатающегося текста сверху
+    const targetText = "для тебя:";
+    const typedEl = document.getElementById("typed-text");
+    let charIdx = 0;
+
+    function typeWriter() {
+      if (charIdx < targetText.length) {
+        typedEl.textContent += targetText.charAt(charIdx);
+        charIdx++;
+        setTimeout(typeWriter, 130);
+      }
+    }
+    setTimeout(typeWriter, 300);
+
+    // Настройка Canvas для 3D-розы из текста
+    const canvas = document.getElementById("roseCanvas");
+    const ctx = canvas.getContext("2d");
+
+    let width, height, dpr;
+    function resize() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = rect.width;
+      height = rect.height;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      canvas.style.width = width + "px";
+      canvas.style.height = height + "px";
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    // Параметры слоев и лепестков
+    const LAYERS = [
+      { count: 5,  len: 0.55, w: 0.36 },
+      { count: 7,  len: 0.72, w: 0.48 },
+      { count: 9,  len: 0.88, w: 0.60 },
+      { count: 11, len: 1.02, w: 0.72 },
+      { count: 13, len: 1.15, w: 0.84 }
+    ];
+
+    const WORD = "для тебя•";
+    const points = [];
+
+    // Генерация 3D-точек лепестков розы
+    LAYERS.forEach((layerCfg, layer) => {
+      const k = layerCfg.count;
+      const uSteps = 9;
+      const vSteps = 7;
+
+      for (let i = 0; i < k; i++) {
+        const basePhi = (2 * Math.PI * i) / k + layer * 0.45;
+
+        for (let ui = 1; ui <= uSteps; ui++) {
+          const u = ui / uSteps;
+          const profile = Math.pow(Math.sin(Math.PI * u), 0.72);
+          const maxV = layerCfg.w * profile;
+
+          for (let vi = -vSteps; vi <= vSteps; vi++) {
+            const vNorm = vi / vSteps;
+            const v = vNorm * maxV;
+            const charIndex = (i * 3 + ui + Math.abs(vi)) % WORD.length;
+
+            points.push({
+              layer,
+              basePhi,
+              u,
+              vNorm,
+              v,
+              len: layerCfg.len,
+              ch: WORD[charIndex]
+            });
+          }
+        }
+      }
+    });
+
+    function mix(a, b, t) {
+      return a + (b - a) * t;
+    }
+
+    function easeOutCubic(t) {
+      return 1 - Math.pow(1 - t, 3);
+    }
+
+    let startTime = performance.now();
+
+    function render(now) {
+      const elapsed = (now - startTime) / 1000;
+      // Плавное распускание бутона в течение первых 4.5 секунд
+      const bloomRaw = Math.min(elapsed / 4.5, 1);
+      const bloom = easeOutCubic(bloomRaw);
+
+      // Медленное вращение розы
+      const rotY = elapsed * 0.35;
+      const rotX = 0.58 + Math.sin(elapsed * 0.5) * 0.06;
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, width, height);
+
+      const scaleBase = Math.min(width, height) * 0.36;
+      const cx = width / 2;
+      const cy = height / 2 + 10;
+
+      const cosY = Math.cos(rotY);
+      const sinY = Math.sin(rotY);
+      const cosX = Math.cos(rotX);
+      const sinX = Math.sin(rotX);
+
+      const projected = [];
+
+      for (let idx = 0; idx < points.length; idx++) {
+        const p = points[idx];
+
+        // Угол раскрытия лепестка в зависимости от слоя
+        const tilt = mix(0.08, 0.26 + p.layer * 0.21, bloom);
+        const curl = (0.12 + p.layer * 0.04) * bloom;
+        const a = tilt + curl * p.u * p.u;
+
+        // Локальные координаты на лепестке
+        const r = p.u * p.len * Math.sin(a) + (1 - Math.cos(p.vNorm * 1.1)) * 0.08 * p.layer;
+        const yLocal = -p.u * p.len * Math.cos(a) + Math.pow(p.vNorm, 2) * 0.06;
+        const phi = p.basePhi + p.v * 0.85;
+
+        const x0 = r * Math.cos(phi);
+        const z0 = r * Math.sin(phi);
+        const y0 = yLocal + 0.45;
+
+        // Вращение вокруг оси Y
+        const x1 = x0 * cosY - z0 * sinY;
+        const z1 = x0 * sinY + z0 * cosY;
+
+        // Наклон камеры (ось X)
+        const y2 = y0 * cosX - z1 * sinX;
+        const z2 = y0 * sinX + z1 * cosX;
+
+        const fov = 3.2;
+        const perspective = fov / (fov + z2);
+
+        projected.push({
+          sx: cx + x1 * scaleBase * perspective,
+          sy: cy + y2 * scaleBase * perspective,
+          z: z2,
+          persp: perspective,
+          u: p.u,
+          layer: p.layer,
+          vNorm: p.vNorm,
+          ch: p.ch
+        });
+      }
+
+      // Сортировка по глубине (дальние символы рисуются первыми)
+      projected.sort((a, b) => b.z - a.z);
+
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+
+      for (let i = 0; i < projected.length; i++) {
+        const pt = projected[i];
+
+        // Подсветка краев лепестков розово-малиновым и белым оттенком
+        const edgeGlow = Math.pow(pt.u, 1.3) * 0.65 + Math.abs(pt.vNorm) * 0.35;
+        const depthFade = Math.max(0.18, Math.min(1, (1.4 - pt.z) * 0.65));
+
+        const rCol = Math.round(mix(145, 255, edgeGlow));
+        const gCol = Math.round(mix(18, 125, Math.pow(edgeGlow, 2.2)));
+        const bCol = Math.round(mix(55, 165, Math.pow(edgeGlow, 1.8)));
+
+        const fontSize = Math.max(7, Math.round(9.5 * pt.persp));
+        ctx.font = `600 ${fontSize}px monospace`;
+        ctx.fillStyle = `rgba(${rCol}, ${gCol}, ${bCol}, ${depthFade.toFixed(2)})`;
+        ctx.fillText(pt.ch, pt.sx, pt.sy);
+      }
+
+      requestAnimationFrame(render);
+    }
+
+    requestAnimationFrame(render);
+  </script>
+</body>
+</html>
