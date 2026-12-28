@@ -1,4 +1,4 @@
-<<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
@@ -13,7 +13,7 @@
     }
 
     body {
-      background-color: #030305;
+      background-color: #020204;
       color: #ffffff;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       height: 100vh;
@@ -23,16 +23,16 @@
       justify-content: space-between;
       align-items: center;
       overflow: hidden;
-      padding: 28px 16px 24px;
+      padding: 24px 14px 20px;
       user-select: none;
     }
 
     .header {
-      font-size: 24px;
+      font-size: 25px;
       font-weight: 400;
       letter-spacing: 0.5px;
       color: #e5e5ea;
-      min-height: 34px;
+      min-height: 36px;
       text-align: center;
       z-index: 2;
     }
@@ -51,6 +51,7 @@
     .canvas-wrap {
       flex: 1;
       width: 100%;
+      max-width: 440px;
       display: flex;
       justify-content: center;
       align-items: center;
@@ -59,21 +60,21 @@
 
     canvas {
       display: block;
-      max-width: 100%;
-      max-height: 100%;
+      width: 100%;
+      height: 100%;
     }
 
     .code-card {
       width: 100%;
       max-width: 390px;
-      background: rgba(18, 19, 24, 0.88);
+      background: rgba(16, 17, 22, 0.92);
       border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 14px;
       padding: 12px 14px 14px;
       font-family: "JetBrains Mono", "Fira Code", Consolas, Monaco, monospace;
       font-size: 11px;
       line-height: 1.55;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
       z-index: 2;
     }
 
@@ -121,6 +122,7 @@
       flex-shrink: 0;
     }
 
+    .kw { color: #c678dd; }
     .fn { color: #61afef; }
     .num { color: #d19a66; }
     .op { color: #56b6c2; }
@@ -143,11 +145,11 @@
       <span class="filename">bloom.py — main()</span>
     </div>
     <div class="code-lines">
-      <div class="line"><span class="ln">7</span><span class="txt">k, length <span class="op">=</span> LAYERS[layer]</span></div>
-      <div class="line"><span class="ln">8</span><span class="txt">phi <span class="op">=</span> <span class="num">2</span> <span class="op">*</span> math.pi <span class="op">*</span> i <span class="op">/</span> k <span class="op">+</span> layer <span class="op">*</span> <span class="num">0.07</span></span></div>
-      <div class="line"><span class="ln">9</span><span class="txt">tilt <span class="op">=</span> <span class="fn">mix</span>(<span class="num">0.06</span>, <span class="num">0.30</span> <span class="op">+</span> layer <span class="op">*</span> <span class="num">0.21</span>, <span class="fn">ease</span>(bloom))</span></div>
-      <div class="line"><span class="ln">10</span><span class="txt">a <span class="op">=</span> tilt <span class="op">+</span> <span class="fn">curl</span>(layer, bloom) <span class="op">*</span> u <span class="op">*</span> u</span></div>
-      <div class="line"><span class="ln">11</span><span class="txt">width <span class="op">=</span> length <span class="op">*</span> math.<span class="fn">sin</span>(math.pi <span class="op">*</span> u) <span class="op">**</span> <span class="num">0.75</span></span></div>
+      <div class="line"><span class="ln">19</span><span class="txt"><span class="kw">def</span> <span class="fn">render</span>(screen, t):</span></div>
+      <div class="line"><span class="ln">20</span><span class="txt">&nbsp;&nbsp;&nbsp;&nbsp;bloom <span class="op">=</span> <span class="fn">ease</span>((t <span class="op">-</span> <span class="num">0.7</span>) <span class="op">/</span> <span class="num">4.3</span>)</span></div>
+      <div class="line"><span class="ln">21</span><span class="txt">&nbsp;&nbsp;&nbsp;&nbsp;zbuf <span class="op">=</span> [[math.inf] <span class="op">*</span> screen.cols <span class="kw">for</span> _ <span class="kw">in</span> <span class="fn">range</span>(sc</span></div>
+      <div class="line"><span class="ln">22</span><span class="txt">&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">for</span> layer, (k, _) <span class="kw">in</span> <span class="fn">enumerate</span>(LAYERS):</span></div>
+      <div class="line"><span class="ln">23</span><span class="txt">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(k):</span></div>
     </div>
   </div>
 
@@ -156,10 +158,11 @@
       const tg = window.Telegram.WebApp;
       tg.ready();
       tg.expand();
-      if (tg.setHeaderColor) tg.setHeaderColor("#030305");
-      if (tg.setBackgroundColor) tg.setBackgroundColor("#030305");
+      if (tg.setHeaderColor) tg.setHeaderColor("#020204");
+      if (tg.setBackgroundColor) tg.setBackgroundColor("#020204");
     }
 
+    // Печатающийся заголовок
     const targetText = "для тебя:";
     const typedEl = document.getElementById("typed-text");
     let charIdx = 0;
@@ -171,12 +174,18 @@
         setTimeout(typeWriter, 130);
       }
     }
-    setTimeout(typeWriter, 300);
+    setTimeout(typeWriter, 250);
 
     const canvas = document.getElementById("roseCanvas");
     const ctx = canvas.getContext("2d");
 
-    let width, height, dpr;
+    // Параметры ASCII-сетки (ровные столбцы и строки, как в терминале)
+    const CELL_W = 5.4;
+    const CELL_H = 8.4;
+    const PHRASE = "для тебя•";
+
+    let width, height, cols, rows, dpr;
+
     function resize() {
       const rect = canvas.parentElement.getBoundingClientRect();
       dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -184,58 +193,20 @@
       height = rect.height;
       canvas.width = width * dpr;
       canvas.height = height * dpr;
-      canvas.style.width = width + "px";
-      canvas.style.height = height + "px";
+      cols = Math.floor(width / CELL_W);
+      rows = Math.floor(height / CELL_H);
     }
     window.addEventListener("resize", resize);
     resize();
 
+    // Слои лепестков розы
     const LAYERS = [
-      { count: 5,  len: 0.58, w: 0.38 },
-      { count: 7,  len: 0.74, w: 0.50 },
-      { count: 9,  len: 0.90, w: 0.62 },
-      { count: 11, len: 1.04, w: 0.74 },
-      { count: 13, len: 1.18, w: 0.86 }
+      { k: 5,  len: 0.56, w: 0.42 },
+      { k: 7,  len: 0.72, w: 0.55 },
+      { k: 8,  len: 0.86, w: 0.68 },
+      { k: 10, len: 1.00, w: 0.80 },
+      { k: 12, len: 1.14, w: 0.92 }
     ];
-
-    const PHRASE = "для тебя";
-    const points = [];
-
-    // Разбиваем каждое слово "для тебя" на 8 плотных букв вдоль дуги лепестка
-    LAYERS.forEach((layerCfg, layer) => {
-      const k = layerCfg.count;
-      const uSteps = 8;
-
-      for (let i = 0; i < k; i++) {
-        const basePhi = (2 * Math.PI * i) / k + layer * 0.45;
-
-        for (let ui = 1; ui <= uSteps; ui++) {
-          const u = ui / uSteps;
-          const profile = Math.pow(Math.sin(Math.PI * u), 0.72);
-          const maxV = layerCfg.w * profile;
-          // Сколько раз слово помещается по ширине на этой высоте лепестка
-          const repeats = Math.max(1, Math.round(profile * 2.2));
-          const totalChars = repeats * PHRASE.length;
-
-          for (let ci = 0; ci < totalChars; ci++) {
-            const vNorm = totalChars === 1 ? 0 : (ci / (totalChars - 1)) * 2 - 1;
-            const v = vNorm * maxV;
-            const ch = PHRASE[ci % PHRASE.length];
-            if (ch === " ") continue;
-
-            points.push({
-              layer,
-              basePhi,
-              u,
-              vNorm,
-              v,
-              len: layerCfg.len,
-              ch
-            });
-          }
-        }
-      }
-    });
 
     function mix(a, b, t) {
       return a + (b - a) * t;
@@ -248,81 +219,129 @@
     let startTime = performance.now();
 
     function render(now) {
-      const elapsed = (now - startTime) / 1000;
-      const bloomRaw = Math.min(elapsed / 4.2, 1);
+      const t = (now - startTime) / 1000;
+      const bloomRaw = Math.max(0, Math.min((t - 0.3) / 4.2, 1));
       const bloom = easeOutCubic(bloomRaw);
 
-      const rotY = elapsed * 0.35;
-      const rotX = 0.58 + Math.sin(elapsed * 0.5) * 0.06;
-
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, width, height);
-
-      const scaleBase = Math.min(width, height) * 0.37;
-      const cx = width / 2;
-      const cy = height / 2 + 12;
+      // Медленное вращение и легкий наклон
+      const rotY = t * 0.42;
+      const rotX = 0.62 + Math.sin(t * 0.6) * 0.05;
 
       const cosY = Math.cos(rotY);
       const sinY = Math.sin(rotY);
       const cosX = Math.cos(rotX);
       const sinX = Math.sin(rotX);
 
-      const projected = [];
+      const size = cols * rows;
+      const zbuf = new Float32Array(size);
+      const shadeBuf = new Float32Array(size);
+      const edgeBuf = new Float32Array(size);
+      zbuf.fill(Infinity);
 
-      for (let idx = 0; idx < points.length; idx++) {
-        const p = points[idx];
+      const scale = Math.min(width, height) * 0.41;
+      const cx = width * 0.5;
+      const cy = height * 0.52;
 
-        const tilt = mix(0.08, 0.25 + p.layer * 0.20, bloom);
-        const curl = (0.12 + p.layer * 0.04) * bloom;
-        const a = tilt + curl * p.u * p.u;
+      // Заполнение Z-буфера плотной поверхностью лепестков
+      for (let layer = 0; layer < LAYERS.length; layer++) {
+        const { k, len, w } = LAYERS[layer];
+        const tilt = mix(0.08, 0.28 + layer * 0.19, bloom);
+        const curl = (0.14 + layer * 0.045) * bloom;
 
-        const r = p.u * p.len * Math.sin(a) + (1 - Math.cos(p.vNorm * 1.1)) * 0.08 * p.layer;
-        const yLocal = -p.u * p.len * Math.cos(a) + Math.pow(p.vNorm, 2) * 0.06;
-        const phi = p.basePhi + p.v * 0.85;
+        for (let i = 0; i < k; i++) {
+          const basePhi = (2 * Math.PI * i) / k + layer * 0.48;
 
-        const x0 = r * Math.cos(phi);
-        const z0 = r * Math.sin(phi);
-        const y0 = yLocal + 0.45;
+          const uSteps = 34;
+          const vSteps = 28;
 
-        const x1 = x0 * cosY - z0 * sinY;
-        const z1 = x0 * sinY + z0 * cosY;
+          for (let ui = 1; ui <= uSteps; ui++) {
+            const u = ui / uSteps;
+            const a = tilt + curl * u * u;
+            const profile = Math.pow(Math.sin(Math.PI * u), 0.72);
+            const maxV = w * profile;
 
-        const y2 = y0 * cosX - z1 * sinX;
-        const z2 = y0 * sinX + z1 * cosX;
+            for (let vi = -vSteps; vi <= vSteps; vi++) {
+              const vNorm = vi / vSteps;
+              const v = vNorm * maxV;
 
-        const fov = 3.2;
-        const perspective = fov / (fov + z2);
+              // Выгиб лепестка чашечкой
+              const cup = (1 - Math.cos(vNorm * 1.25)) * (0.06 + layer * 0.015);
+              const r = u * len * Math.sin(a) + cup;
+              const yLocal = -u * len * Math.cos(a) + vNorm * vNorm * 0.05;
+              const phi = basePhi + v * 0.82;
 
-        projected.push({
-          sx: cx + x1 * scaleBase * perspective,
-          sy: cy + y2 * scaleBase * perspective,
-          z: z2,
-          persp: perspective,
-          u: p.u,
-          vNorm: p.vNorm,
-          ch: p.ch
-        });
+              const x0 = r * Math.cos(phi);
+              const z0 = r * Math.sin(phi);
+              const y0 = yLocal + 0.44;
+
+              // Вращение вокруг Y
+              const x1 = x0 * cosY - z0 * sinY;
+              const z1 = x0 * sinY + z0 * cosY;
+
+              // Наклон к камере
+              const y2 = y0 * cosX - z1 * sinX;
+              const z2 = y0 * sinX + z1 * cosX;
+
+              const fov = 3.1;
+              const persp = fov / (fov + z2);
+
+              const sx = cx + x1 * scale * persp;
+              const sy = cy + y2 * scale * persp;
+
+              const col = Math.floor(sx / CELL_W);
+              const row = Math.floor(sy / CELL_H);
+
+              if (col >= 0 && col < cols && row >= 0 && row < rows) {
+                const idx = row * cols + col;
+                if (z2 < zbuf[idx]) {
+                  zbuf[idx] = z2;
+                  // Освещение и подсветка кончиков/краев лепестков
+                  const edge = Math.pow(u, 1.35) * 0.72 + Math.pow(Math.abs(vNorm), 1.6) * 0.28;
+                  const layerLight = 0.55 + (layer / LAYERS.length) * 0.45;
+                  shadeBuf[idx] = layerLight;
+                  edgeBuf[idx] = edge;
+                }
+              }
+            }
+          }
+        }
       }
 
-      projected.sort((a, b) => b.z - a.z);
+      // Отрисовка плотной сетки текста "для тебя•"
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = "#020204";
+      ctx.fillRect(0, 0, width, height);
 
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
+      ctx.font = '700 7.6px "JetBrains Mono", Consolas, monospace';
+      ctx.textAlign = "left";
+      ctx.textBaseline = "top";
 
-      for (let i = 0; i < projected.length; i++) {
-        const pt = projected[i];
+      const offsetX = (width - cols * CELL_W) * 0.5;
+      const offsetY = (height - rows * CELL_H) * 0.5;
 
-        const edgeGlow = Math.pow(pt.u, 1.3) * 0.65 + Math.abs(pt.vNorm) * 0.35;
-        const depthFade = Math.max(0.22, Math.min(1, (1.45 - pt.z) * 0.68));
+      for (let r = 0; r < rows; r++) {
+        const y = offsetY + r * CELL_H;
+        // Сдвиг слов в каждой строке для естественной текстовой текстуры
+        const rowShift = (r * 3) % PHRASE.length;
 
-        const rCol = Math.round(mix(150, 255, edgeGlow));
-        const gCol = Math.round(mix(20, 145, Math.pow(edgeGlow, 2.0)));
-        const bCol = Math.round(mix(55, 180, Math.pow(edgeGlow, 1.6)));
+        for (let c = 0; c < cols; c++) {
+          const idx = r * cols + c;
+          const z = zbuf[idx];
+          if (z === Infinity) continue;
 
-        const fontSize = Math.max(7, Math.round(8.8 * pt.persp));
-        ctx.font = `600 ${fontSize}px monospace`;
-        ctx.fillStyle = `rgba(${rCol}, ${gCol}, ${bCol}, ${depthFade.toFixed(2)})`;
-        ctx.fillText(pt.ch, pt.sx, pt.sy);
+          const ch = PHRASE[(c + rowShift) % PHRASE.length];
+          const edge = edgeBuf[idx];
+          const depth = Math.max(0.15, Math.min(1, (1.45 - z) * 0.72));
+          const glow = Math.min(1, edge * depth * 1.15);
+
+          // Градиент от глубокого бордового в центре к ярко-розовому/белому на краях лепестков
+          const cr = Math.round(mix(95, 255, Math.pow(glow, 0.85)));
+          const cg = Math.round(mix(8, 155, Math.pow(glow, 2.3)));
+          const cb = Math.round(mix(32, 185, Math.pow(glow, 1.8)));
+
+          ctx.fillStyle = `rgb(${cr}, ${cg}, ${cb})`;
+          ctx.fillText(ch, offsetX + c * CELL_W, y);
+        }
       }
 
       requestAnimationFrame(render);
