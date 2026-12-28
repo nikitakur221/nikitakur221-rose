@@ -162,7 +162,6 @@
       if (tg.setBackgroundColor) tg.setBackgroundColor("#020204");
     }
 
-    // Печатающийся заголовок
     const targetText = "для тебя:";
     const typedEl = document.getElementById("typed-text");
     let charIdx = 0;
@@ -179,7 +178,6 @@
     const canvas = document.getElementById("roseCanvas");
     const ctx = canvas.getContext("2d");
 
-    // Параметры ASCII-сетки (ровные столбцы и строки, как в терминале)
     const CELL_W = 5.4;
     const CELL_H = 8.4;
     const PHRASE = "для тебя•";
@@ -199,7 +197,6 @@
     window.addEventListener("resize", resize);
     resize();
 
-    // Слои лепестков розы
     const LAYERS = [
       { k: 5,  len: 0.56, w: 0.42 },
       { k: 7,  len: 0.72, w: 0.55 },
@@ -223,7 +220,6 @@
       const bloomRaw = Math.max(0, Math.min((t - 0.3) / 4.2, 1));
       const bloom = easeOutCubic(bloomRaw);
 
-      // Медленное вращение и легкий наклон
       const rotY = t * 0.42;
       const rotX = 0.62 + Math.sin(t * 0.6) * 0.05;
 
@@ -242,7 +238,6 @@
       const cx = width * 0.5;
       const cy = height * 0.52;
 
-      // Заполнение Z-буфера плотной поверхностью лепестков
       for (let layer = 0; layer < LAYERS.length; layer++) {
         const { k, len, w } = LAYERS[layer];
         const tilt = mix(0.08, 0.28 + layer * 0.19, bloom);
@@ -264,7 +259,6 @@
               const vNorm = vi / vSteps;
               const v = vNorm * maxV;
 
-              // Выгиб лепестка чашечкой
               const cup = (1 - Math.cos(vNorm * 1.25)) * (0.06 + layer * 0.015);
               const r = u * len * Math.sin(a) + cup;
               const yLocal = -u * len * Math.cos(a) + vNorm * vNorm * 0.05;
@@ -274,11 +268,9 @@
               const z0 = r * Math.sin(phi);
               const y0 = yLocal + 0.44;
 
-              // Вращение вокруг Y
               const x1 = x0 * cosY - z0 * sinY;
               const z1 = x0 * sinY + z0 * cosY;
 
-              // Наклон к камере
               const y2 = y0 * cosX - z1 * sinX;
               const z2 = y0 * sinX + z1 * cosX;
 
@@ -295,7 +287,6 @@
                 const idx = row * cols + col;
                 if (z2 < zbuf[idx]) {
                   zbuf[idx] = z2;
-                  // Освещение и подсветка кончиков/краев лепестков
                   const edge = Math.pow(u, 1.35) * 0.72 + Math.pow(Math.abs(vNorm), 1.6) * 0.28;
                   const layerLight = 0.55 + (layer / LAYERS.length) * 0.45;
                   shadeBuf[idx] = layerLight;
@@ -307,7 +298,6 @@
         }
       }
 
-      // Отрисовка плотной сетки текста "для тебя•"
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.fillStyle = "#020204";
       ctx.fillRect(0, 0, width, height);
@@ -321,7 +311,6 @@
 
       for (let r = 0; r < rows; r++) {
         const y = offsetY + r * CELL_H;
-        // Сдвиг слов в каждой строке для естественной текстовой текстуры
         const rowShift = (r * 3) % PHRASE.length;
 
         for (let c = 0; c < cols; c++) {
@@ -334,7 +323,6 @@
           const depth = Math.max(0.15, Math.min(1, (1.45 - z) * 0.72));
           const glow = Math.min(1, edge * depth * 1.15);
 
-          // Градиент от глубокого бордового в центре к ярко-розовому/белому на краях лепестков
           const cr = Math.round(mix(95, 255, Math.pow(glow, 0.85)));
           const cg = Math.round(mix(8, 155, Math.pow(glow, 2.3)));
           const cb = Math.round(mix(32, 185, Math.pow(glow, 1.8)));
